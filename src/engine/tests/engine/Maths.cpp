@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include "core/Core.hpp"
+#include "math/Quaternion.hpp"
 #include "math/Vector3.hpp"
 
 #include <glm/glm.hpp>
@@ -77,4 +78,79 @@ TEST(Math, Vector3CompoundAssignment)
     // Test compound division by scalar
     v1 /= 2.0f;
     ASSERT_EQ(v1, Vector3(1.0f, 2.0f, 3.0f));
+}
+
+static void DrawGLMTest(glm::vec3 v) { (void) v; }
+
+TEST(Math, Vector3GLMCompatibility)
+{
+    Vector3 v1(1.0f, 2.0f, 3.0f);
+
+    DrawGLMTest(v1);
+}
+
+TEST(Math, QuaternionOperations)
+{
+    Quaternion q1(1.0f, 2.0f, 3.0f, 4.0f);
+    Quaternion q2(5.0f, 6.0f, 7.0f, 8.0f);
+
+    // Test multiplication
+    Quaternion q3 = q1 * q2;
+    ASSERT_EQ(q3, Quaternion(-60.0f, 12.0f, 30.0f, 24.0f));
+
+    // Test division
+    Quaternion q4 = q1 / q2;
+    ASSERT_EQ(q4, Quaternion(0.13333334f, -0.06666667f, -0.06666667f, -0.06666667f));
+}
+
+TEST(Math, QuaternionEquality)
+{
+    Quaternion q1(1.0f, 2.0f, 3.0f, 4.0f);
+    Quaternion q2(1.0f, 2.0f, 3.0f, 4.0f);
+    Quaternion q3(5.0f, 6.0f, 7.0f, 8.0f);
+
+    // Test equality
+    ASSERT_TRUE(q1 == q2);
+    ASSERT_FALSE(q1 == q3);
+
+    // Test inequality
+    ASSERT_FALSE(q1 != q2);
+    ASSERT_TRUE(q1 != q3);
+}
+
+TEST(Math, QuaternionConversion)
+{
+    Quaternion q1(1.0f, 2.0f, 3.0f, 4.0f);
+
+    // Convert to glm::quat
+    glm::quat glmQuat = q1;
+    ASSERT_EQ(glmQuat, glm::quat(4.0f, 1.0f, 2.0f, 3.0f));
+
+    // Convert back to Quaternion
+    Quaternion q2 = glmQuat;
+    ASSERT_EQ(q2, q1);
+}
+
+TEST(Math, QuaternionCompoundAssignment)
+{
+    Quaternion q1(1.0f, 2.0f, 3.0f, 4.0f);
+    Quaternion q2(5.0f, 6.0f, 7.0f, 8.0f);
+
+    // Test compound multiplication
+    q1 *= q2;
+    ASSERT_EQ(q1, Quaternion(-60.0f, 12.0f, 30.0f, 24.0f));
+
+    // Test compound division
+    q1 /= q2;
+    ASSERT_EQ(q1, Quaternion(0.13333334f, -0.06666667f, -0.06666667f, -0.06666667f));
+}
+
+TEST(Math, QuaternionGLMCompatibility)
+{
+    Quaternion q1(1.0f, 2.0f, 3.0f, 4.0f);
+
+    ASSERT_EQ(q1, glm::quat(4.0f, 1.0f, 2.0f, 3.0f));
+
+    auto result = glm::normalize(q1);
+    ASSERT_EQ(result, glm::normalize(glm::quat(4.0f, 1.0f, 2.0f, 3.0f)));
 }
